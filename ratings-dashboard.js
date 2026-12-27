@@ -189,7 +189,7 @@ async function loadSiteVisits(client) {
     show("#site-unique-visitors", summary?.unique_visitors);
     show("#site-total-visits", summary?.total_visits);
     show("#site-visits-today", summary?.visits_today);
-    status.textContent = "Counting since 27 December 2026.";
+    status.textContent = "Counted on 3 November 2026 and from 27 December 2026 onwards.";
   } catch (error) {
     status.textContent = `Could not load visitor numbers: ${error.message || "Please try again."}`;
     console.error("ParkSmart could not load visitor numbers.", error);
