@@ -675,17 +675,18 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 .parking-rating-card h2 { margin: 0; color: var(--navy); font-size: 18px; }
 .parking-rating-card > div > p:last-child { margin: 4px 0 0; color: var(--muted); font-size: 11px; }
 .parking-rating-card form { display: grid; grid-template-columns: max-content max-content; align-items: center; justify-content: start; gap: 10px 14px; }
-.star-rating { display: flex; gap: 3px; margin: 0; padding: 0; border: 0; }
+.star-rating { display: grid; grid-template-columns: repeat(5, 44px); margin: 0; padding: 0; border: 0; }
 .parking-rating-card .star-rating, .rating-feedback-field { grid-column: 1 / -1; }
 .star-rating legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
-.star-rating label { position: relative; display: inline-flex; cursor: pointer; }
+.star-rating label { position: relative; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.star-scale { grid-column: 1 / -1; display: flex; justify-content: space-between; margin: 2px 0 0; color: var(--navy); font-size: 14px; font-weight: 600; }
 .rating-feedback-field { width: 100%; display: grid; gap: 5px; }
 .rating-feedback-field label { color: var(--navy); font-size: 11px; font-weight: 700; }
 .rating-feedback-field label span, .rating-feedback-field small { color: var(--muted); font-size: 10px; font-weight: 400; }
 .rating-feedback-field textarea { width: 100%; min-height: 76px; resize: vertical; padding: 10px 12px; border: 1px solid #dce3ea; border-radius: 9px; color: var(--ink); font: inherit; font-size: 12px; }
 .rating-feedback-field textarea:focus { border-color: var(--teal); outline: none; box-shadow: 0 0 0 3px rgba(18,176,165,.12); }
 .star-rating input { position: absolute; width: 1px; height: 1px; opacity: 0; }
-.star-rating label > span:first-of-type { color: #b7c1cc; font-size: 27px; line-height: 1; transition: color .15s ease; }
+.star-rating label > span:first-of-type { color: #b7c1cc; font-size: 34px; line-height: 1; transition: color .15s ease; }
 .star-rating label:hover > span:first-of-type, .star-rating label:has(input:checked) > span:first-of-type,
 .star-rating label:has(~ label:hover) > span:first-of-type, .star-rating label:has(~ label input:checked) > span:first-of-type { color: #e6a51a; }
 .star-rating label:has(input:focus-visible) { outline: 3px solid rgba(18,176,165,.6); outline-offset: 3px; border-radius: 3px; }
@@ -700,9 +701,6 @@ button, a, input, select, summary { -webkit-tap-highlight-color: transparent; }
 .website-rating-average span { color:var(--muted); font-size:10px; font-weight:700; }
 .would-use-summary { margin:17px 0 20px; padding:11px 13px; border-left:3px solid var(--teal); border-radius:0 8px 8px 0; background:#f3fbf9; color:var(--navy); font-size:13px; font-weight:700; }
 .website-rating-card form { display:grid; gap:17px; }
-.website-star-rating { display:flex; flex-wrap:wrap; gap:0; }
-.website-star-rating label { padding:5px 7px; }
-.website-star-rating label > span:first-of-type { font-size:34px; }
 .website-star-rating legend, .would-use-fieldset legend { position:static; width:auto; height:auto; overflow:visible; margin-bottom:3px; clip:auto; color:var(--navy); font-size:12px; font-weight:750; white-space:normal; }
 .website-star-rating legend span, .would-use-fieldset legend span { color:var(--muted); font-size:10px; font-weight:500; }
 .would-use-fieldset { display:grid; gap:7px; margin:0; padding:0; border:0; }
