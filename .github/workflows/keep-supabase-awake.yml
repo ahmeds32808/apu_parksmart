@@ -1,0 +1,26 @@
+name: Keep Supabase awake
+
+# Supabase pauses free projects after about a week without use.
+# This makes one small read-only request every two days to prevent that.
+on:
+  schedule:
+    - cron: "17 3 */2 * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Read one rating from the database
+        run: |
+          url=$(grep -oE 'https://[a-z0-9]+\.supabase\.co' supabase-config.js)
+          key=$(grep -oE 'sb_publishable_[A-Za-z0-9_-]+' supabase-config.js)
+          curl --fail --silent --show-error --max-time 20 --retry 3 --retry-all-errors \
+            --output /dev/null --write-out 'Supabase answered with status %{http_code}\n' \
+            -H "apikey: $key" "$url/rest/v1/ratings?select=rating&limit=1"
