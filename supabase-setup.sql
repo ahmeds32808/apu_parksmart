@@ -458,3 +458,64 @@ create trigger on_auth_user_created_parksmart
 revoke all on function public.create_parksmart_profile() from public, anon, authenticated;
 
 drop function if exists public.record_daily_visitor(uuid);
+
+-- Anonymous visit counting. visitor_id is a random ID made by the browser.
+-- No name, account, IP address, or page is stored.
+create table if not exists public.site_visits (
+  id bigint generated always as identity primary key,
+  visitor_id uuid not null,
+  visited_at timestamptz not null default now()
+);
+create index if not exists site_visits_visitor_time
+  on public.site_visits (visitor_id, visited_at desc);
+
+-- The table is private: browsers can only use the two functions below.
+alter table public.site_visits enable row level security;
+revoke all on public.site_visits from public, anon, authenticated;
+
+-- Moving between pages is one visit; a new one starts 30 minutes after the last recorded visit.
+create or replace function public.record_site_visit(p_visitor_id uuid)
+returns void
+language plpgsql
+security definer
+set search_path = ''
+as $$
+begin
+  if p_visitor_id is null then
+    return;
+  end if;
+  perform pg_advisory_xact_lock(hashtextextended(p_visitor_id::text, 0));
+  if not exists (
+    select 1 from public.site_visits
+    where visitor_id = p_visitor_id
+      and visited_at > now() - interval '30 minutes'
+  ) then
+    insert into public.site_visits (visitor_id) values (p_visitor_id);
+  end if;
+end;
+$$;
+
+create or replace function public.get_site_visit_summary()
+returns table (
+  unique_visitors bigint,
+  total_visits bigint,
+  visits_today bigint
+)
+language sql
+stable
+security definer
+set search_path = ''
+as $$
+  select
+    count(distinct visitor_id),
+    count(*),
+    count(*) filter (
+      where visited_at >= date_trunc('day', now() at time zone 'Asia/Kuala_Lumpur') at time zone 'Asia/Kuala_Lumpur'
+    )
+  from public.site_visits;
+$$;
+
+revoke all on function public.record_site_visit(uuid) from public, anon, authenticated;
+revoke all on function public.get_site_visit_summary() from public, anon, authenticated;
+grant execute on function public.record_site_visit(uuid) to anon, authenticated;
+grant execute on function public.get_site_visit_summary() to anon, authenticated;

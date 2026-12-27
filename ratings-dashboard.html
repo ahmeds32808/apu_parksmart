@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="style.css?v=4">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
   <script src="supabase-config.js" defer></script>
-  <script src="ratings-dashboard.js?v=3" defer></script>
+  <script src="ratings-dashboard.js?v=4" defer></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -39,6 +39,15 @@
       <div class="ratings-heading-row"><div><h1>Ratings dashboard</h1><p>View anonymous website ratings and parking feedback.</p></div><div class="ratings-actions"><button class="button button-secondary" id="refresh-ratings" type="button">Refresh live data</button></div></div>
     </section>
     <section class="ratings-notice" aria-label="Dashboard note"><span aria-hidden="true">i</span><p>Website ratings are anonymous. Parking-session summaries and comments appear after at least five parking ratings have been submitted.</p></section>
+    <section class="website-ratings-dashboard" aria-labelledby="site-visits-title">
+      <div class="ratings-heading-row website-ratings-heading"><div><p class="eyebrow">Website visitors</p><h2 id="site-visits-title">How many people visit</h2><p>Counted anonymously. No names or personal details are stored.</p></div></div>
+      <p class="website-dashboard-status" id="site-visits-status" role="status" aria-live="polite">Loading visitor numbers…</p>
+      <div class="ratings-summary" role="group" aria-label="Visitor numbers">
+        <article class="ratings-metric"><span>Unique visitors</span><strong id="site-unique-visitors">—</strong><small>different browsers</small></article>
+        <article class="ratings-metric"><span>Total visits</span><strong id="site-total-visits">—</strong><small>including return visits</small></article>
+        <article class="ratings-metric"><span>Visits today</span><strong id="site-visits-today">—</strong><small>since midnight, Malaysia time</small></article>
+      </div>
+    </section>
     <section class="website-ratings-dashboard" aria-labelledby="website-ratings-title">
       <div class="ratings-heading-row website-ratings-heading"><div><p class="eyebrow">Anonymous website feedback</p><h2 id="website-ratings-title">Rate this website results</h2><p>Ratings and comments submitted from the Home page.</p></div><span class="ratings-live"><span class="live-dot" aria-hidden="true"></span><span>Website ratings</span></span></div>
       <p class="website-dashboard-status" id="website-dashboard-status" role="status" aria-live="polite">Loading website ratings…</p>

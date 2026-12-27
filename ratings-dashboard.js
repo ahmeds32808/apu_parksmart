@@ -177,18 +177,39 @@ function showRatingSummary(summary) {
   ratingStatus.textContent = "Ratings loaded from Supabase.";
 }
 
+async function loadSiteVisits(client) {
+  const status = document.querySelector("#site-visits-status");
+  try {
+    const { data, error } = await client.rpc("get_site_visit_summary");
+    if (error) throw error;
+    const summary = data?.[0];
+    const show = (selector, value) => {
+      document.querySelector(selector).textContent = Number(value || 0).toLocaleString();
+    };
+    show("#site-unique-visitors", summary?.unique_visitors);
+    show("#site-total-visits", summary?.total_visits);
+    show("#site-visits-today", summary?.visits_today);
+    status.textContent = "Counting since 27 December 2026.";
+  } catch (error) {
+    status.textContent = `Could not load visitor numbers: ${error.message || "Please try again."}`;
+    console.error("ParkSmart could not load visitor numbers.", error);
+  }
+}
+
 async function loadRatingSummary() {
   const config = window.PARKSMART_SUPABASE_CONFIG;
   if (!config?.url || !config?.anonKey || !window.supabase) {
     throw new Error("Supabase did not load. Check your connection and supabase-config.js.");
   }
   const client = window.supabase.createClient(config.url, config.anonKey);
+  const visitsLoaded = loadSiteVisits(client);
   try {
     await loadWebsiteRatingDashboard(client);
   } catch (error) {
     websiteDashboardStatus.textContent = `Could not load website ratings: ${error.message || "Please try again."}`;
     console.error("ParkSmart could not load anonymous website ratings.", error);
   }
+  await visitsLoaded;
   try {
     const { data, error } = await client.rpc("get_parksmart_rating_summary");
     if (error) throw error;
