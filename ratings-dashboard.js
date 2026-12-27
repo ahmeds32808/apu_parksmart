@@ -1,7 +1,6 @@
 const ratingLabels = ["1 star", "2 stars", "3 stars", "4 stars", "5 stars"];
 const ratingStatus = document.querySelector("#ratings-status");
 const refreshRatingsButton = document.querySelector("#refresh-ratings");
-const previewSampleRatingsButton = document.querySelector("#preview-sample-ratings");
 const ratingsSummary = document.querySelector("#ratings-summary");
 const ratingsChartCard = document.querySelector("#ratings-chart-card");
 const ratingsEmpty = document.querySelector("#ratings-empty");
@@ -13,7 +12,6 @@ const websiteDashboardStatus = document.querySelector("#website-dashboard-status
 const websiteRatingBars = document.querySelector("#website-rating-bars");
 const websiteFeedbackList = document.querySelector("#website-feedback-list");
 const websiteFeedbackStatus = document.querySelector("#website-feedback-status");
-let samplePreviewActive = false;
 
 function initializeRatingsNavigation() {
   const toggle = document.querySelector(".menu-toggle");
@@ -128,13 +126,12 @@ async function loadWebsiteRatingDashboard(client) {
   ]);
   if (summaryResult.error) throw summaryResult.error;
   if (feedbackResult.error) throw feedbackResult.error;
-  if (samplePreviewActive) return;
   showWebsiteRatingResults(summaryResult.data?.[0], ratingsResult, feedbackResult.data || []);
 }
 
-function showRatingFeedback(entries, sample = false) {
+function showRatingFeedback(entries) {
   ratingFeedbackList.replaceChildren();
-  feedbackListStatus.textContent = sample ? "Example comments only. They are not real responses." : "";
+  feedbackListStatus.textContent = "";
   if (!entries.length) {
     feedbackListStatus.textContent = "No written feedback yet.";
     return;
@@ -152,7 +149,7 @@ function showRatingFeedback(entries, sample = false) {
   });
 }
 
-function showRatingSummary(summary, sample = false) {
+function showRatingSummary(summary) {
   ratingsSummary.hidden = true;
   ratingsChartCard.hidden = true;
   ratingsEmpty.hidden = true;
@@ -170,26 +167,14 @@ function showRatingSummary(summary, sample = false) {
   document.querySelector("#total-ratings").textContent = String(total);
   document.querySelector("#top-rating").textContent = `${topIndex + 1} ★`;
   document.querySelector("#top-rating-detail").textContent = `${counts[topIndex]} ${counts[topIndex] === 1 ? "response" : "responses"}`;
-  document.querySelector("#ratings-source-label").textContent = sample ? "Sample preview" : "From Supabase";
-  document.querySelector("#ratings-updated").textContent = sample
-    ? "Example data for preview only. It is not saved to Supabase."
-    : `Updated ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date())}`;
+  document.querySelector("#ratings-updated").textContent = `Updated ${new Intl.DateTimeFormat(undefined, { dateStyle: "medium", timeStyle: "short" }).format(new Date())}`;
   showRatingBars(counts, total);
   ratingsSummary.hidden = false;
   ratingsChartCard.hidden = false;
   ratingFeedbackCard.hidden = false;
-  if (sample) {
-    showRatingFeedback([
-      { rating: 5, feedback: "Finding a parking space felt much easier." },
-      { rating: 4, feedback: "The steps were clear and simple to follow." },
-      { rating: 5, feedback: "I like seeing the parking information in one place." },
-      { rating: 3, feedback: "A map with more details would make it even better." }
-    ], true);
-  } else {
-    feedbackListStatus.textContent = "Loading comments…";
-    ratingFeedbackList.replaceChildren();
-  }
-  ratingStatus.textContent = sample ? "Showing sample ratings. These are not real responses." : "Ratings loaded from Supabase.";
+  feedbackListStatus.textContent = "Loading comments…";
+  ratingFeedbackList.replaceChildren();
+  ratingStatus.textContent = "Ratings loaded from Supabase.";
 }
 
 async function loadRatingSummary() {
@@ -207,25 +192,22 @@ async function loadRatingSummary() {
   try {
     const { data, error } = await client.rpc("get_parksmart_rating_summary");
     if (error) throw error;
-    if (samplePreviewActive) return;
     const summary = data?.[0];
     showRatingSummary(summary);
     if (!summary?.results_ready) return;
 
     const { data: feedback, error: feedbackError } = await client.rpc("get_parksmart_rating_feedback");
-    if (samplePreviewActive) return;
     if (feedbackError) {
       feedbackListStatus.textContent = `Could not load comments: ${feedbackError.message || "Please try again."} Run the latest supabase-setup.sql to enable written feedback.`;
       return;
     }
     showRatingFeedback((feedback || []).filter((entry) => entry.feedback));
   } catch (error) {
-    if (!samplePreviewActive) ratingStatus.textContent = `Could not load parking ratings: ${error.message || "Please try again."}`;
+    ratingStatus.textContent = `Could not load parking ratings: ${error.message || "Please try again."}`;
   }
 }
 
 refreshRatingsButton.addEventListener("click", async () => {
-  samplePreviewActive = false;
   refreshRatingsButton.disabled = true;
   ratingStatus.textContent = "Refreshing ratings…";
   try {
@@ -237,29 +219,7 @@ refreshRatingsButton.addEventListener("click", async () => {
   }
 });
 
-previewSampleRatingsButton.addEventListener("click", () => {
-  samplePreviewActive = true;
-  showRatingSummary({
-    results_ready: true,
-    average_rating: 4.3,
-    total_ratings: 24,
-    one_star: 0,
-    two_stars: 1,
-    three_stars: 3,
-    four_stars: 8,
-    five_stars: 12
-  }, true);
-  const sampleWebsiteRatings = [2, ...Array(3).fill(3), ...Array(8).fill(4), ...Array(12).fill(5)];
-  showWebsiteRatingResults({ average_rating: 4.3, total_ratings: 24 }, sampleWebsiteRatings.map((rating, index) => ({
-    rating,
-    would_use: index < 20
-  })), []);
-  websiteDashboardStatus.textContent = "Sample preview only. These are not real website responses.";
-});
-
 initializeRatingsNavigation();
 loadRatingSummary().catch((error) => {
-  if (!samplePreviewActive) {
-    ratingStatus.textContent = `Could not load ratings: ${error.message || "Please try again."} Run the latest supabase-setup.sql in Supabase if the dashboard function is missing.`;
-  }
+  ratingStatus.textContent = `Could not load ratings: ${error.message || "Please try again."} Run the latest supabase-setup.sql in Supabase if the dashboard function is missing.`;
 });
