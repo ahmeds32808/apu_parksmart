@@ -2,7 +2,10 @@
 (() => {
   const config = window.PARKSMART_SUPABASE_CONFIG;
   const isLocalCopy = ["localhost", "127.0.0.1", ""].includes(window.location.hostname);
-  if (isLocalCopy || !config?.url || !config?.anonKey) return;
+  // Skip link checkers, crawlers, and other automated browsers.
+  const isAutomated = navigator.webdriver
+    || /bot|crawl|spider|headless|lighthouse|preview/i.test(navigator.userAgent);
+  if (isLocalCopy || isAutomated || !config?.url || !config?.anonKey) return;
 
   const storageKey = "parksmart.visitor-id.v1";
   let visitorId;

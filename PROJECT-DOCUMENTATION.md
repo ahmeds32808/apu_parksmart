@@ -153,7 +153,7 @@ Real payments require a payment provider with a hosted checkout, server-side pay
 - `garage-scene.js` renders the illustrated/simulated campus parking scene.
 - `style.css` contains layout, responsive styling, and component styles.
 - `supabase-config.js` contains the Supabase project URL and browser-safe publishable/anon key. It must never contain a service-role key or other secret.
-- `site-visits.js` records anonymous visits using a random browser ID. It runs on every page except the ratings dashboard and does nothing on localhost.
+- `site-visits.js` records anonymous visits using a random browser ID. It runs on every page except the ratings dashboard and does nothing on localhost or in browsers that identify themselves as automated.
 - `ratings-dashboard.html` and `ratings-dashboard.js` display the anonymized parking-rating summary returned by Supabase.
 - `script.js` is a legacy standalone browser-only booking prototype and is not included by the current HTML pages.
 - `assets/parked-car.glb` is the car model with the yellow bay-line meshes embedded. The bay lines use their own material so vehicle paint recolouring does not change them.
